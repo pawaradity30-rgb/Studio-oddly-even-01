@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Oddly Even — Architecture & Design</title>
+<meta name="description" content="Studio Oddly Even LLC — Boutique architecture and design studio. Building design, interiors, landscapes, and heritage preservation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+
+/* =============================================
+   RESET & BASE
+   ============================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ivory:        #F7F4EE;
+  --ivory-dark:   #EDE9DF;
+  --white:        #FDFCF9;
+  --coal:         #141210;
+  --charcoal:     #1E1C18;
+  --stone:        #7A756C;
+  --sand:         #B5ADA0;
+  --gold:         #B08D57;
+  --gold-light:   #CBA96E;
+  --gold-pale:    #E8D9BF;
+  --border:       rgba(20,18,16,0.10);
+  --border-md:    rgba(20,18,16,0.18);
+  --border-dark:  rgba(20,18,16,0.28);
+  --nav-h:        76px;
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ivory);
+  color: var(--charcoal);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* =============================================
+   CUSTOM CURSOR
+   ============================================= */
+#cursor-dot {
+  position: fixed;
+  width: 7px; height: 7px;
+  background: var(--charcoal);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: background .2s, transform .15s;
+}
+#cursor-circle {
+  position: fixed;
+  width: 38px; height: 38px;
+  border: 1px solid var(--charcoal);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  opacity: .5;
+  transition: width .25s, height .25s, opacity .25s, border-color .25s;
+}
+body.hovered #cursor-dot   { transform: translate(-50%,-50%) scale(2.2); background: var(--gold); }
+body.hovered #cursor-circle { width: 60px; height: 60px; opacity: .15; border-color: var(--gold); }
+
+/* =============================================
+   NAVIGATION
+   ============================================= */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 56px;
+  transition: background .35s, box-shadow .35s, height .35s;
+}
+.nav.scrolled {
+  background: rgba(247,244,238,.96);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 var(--border);
+  height: 62px;
+}
+.nav-logo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.nav-logo-main {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: .04em;
+  color: var(--charcoal);
+}
+.nav-logo-main em { font-style: italic; color: var(--gold); }
+.nav-logo-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-top: 3px;
+}
+.nav-links {
+  display: flex;
+  gap: 44px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--stone);
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--charcoal); }
+.nav-cta {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--charcoal);
+  padding: 11px 26px;
+  transition: background .25s;
+}
+.nav-cta:hover { background: var(--gold); }
+
+/* =============================================
+   HERO — FULL VIEWPORT SPLIT
+   ============================================= */
+.hero {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  min-height: 100vh;
+  padding-top: var(--nav-h);
+}
+
+/* LEFT: Image Panel */
+.hero-image-panel {
+  position: relative;
+  overflow: hidden;
+  /* ▼▼▼ REPLACE: set your hero background image here ▼▼▼ */
+  background: #2A2620;
+  /* background-image: url('images/hero.jpg'); background-size: cover; background-position: center; */
+}
+.hero-image-panel img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center;
+  /* DELETE this display:none once you add a real img tag */
+}
+/* Placeholder visual when no image */
+.hero-img-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  color: rgba(255,255,255,.18);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.hero-img-placeholder svg { opacity: .25; }
+.hero-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(20,18,16,.45) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-image-badge {
+  position: absolute;
+  bottom: 48px;
+  left: 48px;
+  background: rgba(20,18,16,.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.1);
+  padding: 20px 28px;
+  min-width: 200px;
+}
+.hero-badge-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  font-weight: 300;
+  color: rgba(255,255,255,.9);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.hero-badge-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.4);
+}
+
+/* RIGHT: Text Panel */
+.hero-text-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 72px 80px 80px;
+  background: var(--ivory);
+}
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: fadeUp .8s .2s forwards;
+}
+.hero-eyebrow-line { width: 36px; height: 1px; background: var(--gold); flex-shrink: 0; }
+.hero-eyebrow-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+.hero-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(52px, 5.5vw, 88px);
+  font-weight: 300;
+  line-height: .93;
+  letter-spacing: -.01em;
+  color: var(--charcoal);
+  margin-bottom: 36px;
+  opacity: 0;
+  animation: fadeUp .9s .35s forwards;
+}
+.hero-headline em { font-style: italic; color: var(--gold); display: block; }
+.hero-tagline {
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--stone);
+  max-width: 380px;
+  margin-bottom: 56px;
+  opacity: 0;
+  animation: fadeUp .8s .5s forwards;
+}
+/* ▼▼▼ EDITABLE: Tagline text is in the HTML below ▼▼▼ */
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  opacity: 0;
+  animation: fadeUp .8s .65s forwards;
+}
+.btn-solid {
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--charcoal);
+  padding: 16px 40px;
+  display: inline-block;
+  transition: background .25s, transform .2s;
+}
+.btn-solid:hover { background: var(--gold); transform: translateY(-2px); }
+.btn-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--stone);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: gap .2s, color .2s;
+}
+.btn-text:hover { gap: 18px; color: var(--charcoal); }
+.btn-text::after { content: '→'; }
+
+.hero-stats {
+  margin-top: 72px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0;
+  opacity: 0;
+  animation: fadeUp .8s .8s forwards;
+}
+.hero-stat {
+  padding-right: 40px;
+  border-right: 1px solid var(--border);
+  margin-right: 40px;
+}
+.hero-stat:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 300;
+  color: var(--charcoal);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--stone);
+  line-height: 1.5;
+}
+
+/* =============================================
+   TICKER STRIP
+   ============================================= */
+.ticker {
+  background: var(--charcoal);
+  overflow: hidden;
+  padding: 15px 0;
+  white-space: nowrap;
+}
+.ticker-track {
+  display: inline-flex;
+  animation: ticker 22s linear infinite;
+}
+.ticker-item {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 300;
+  color: rgba(255,255,255,.38);
+  padding: 0 36px;
+  flex-shrink: 0;
+}
+.ticker-item .sep { color: var(--gold); margin: 0 10px; font-style: normal; }
+@keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+/* =============================================
+   SECTION UTILITIES
+   ============================================= */
+.label-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 36px;
+}
+.label-tag::before { content: ''; display: block; width: 28px; height: 1px; background: var(--gold); }
+
+.section-h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(38px, 4vw, 62px);
+  font-weight: 300;
+  line-height: 1.06;
+  color: var(--charcoal);
+  margin-bottom: 28px;
+}
+.section-h2 em { font-style: italic; color: var(--gold); }
+
+.section-h2-light {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(38px, 4vw, 62px);
+  font-weight: 300;
+  line-height: 1.06;
+  color: var(--white);
+  margin-bottom: 28px;
+}
+.section-h2-light em { font-style: italic; color: var(--gold-light); }
+
+.body-copy {
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.88;
+  color: var(--stone);
+  max-width: 500px;
+}
+
+/* Reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity .85s cubic-bezier(.25,1,.5,1), transform .85s cubic-bezier(.25,1,.5,1);
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+.d1 { transition-delay: .1s; }
+.d2 { transition-delay: .2s; }
+.d3 { transition-delay: .3s; }
+.d4 { transition-delay: .4s; }
+.d5 { transition-delay: .5s; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(28px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* =============================================
+   ABOUT — TWO COLUMN
+   ============================================= */
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.about-image-col {
+  position: relative;
+  min-height: 680px;
+  overflow: hidden;
+  /* ▼▼▼ REPLACE: about studio image ▼▼▼ */
+  background: #2E2B25;
+  /* background-image: url('images/about.jpg'); background-size: cover; background-position: center; */
+}
+.about-image-col img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.img-placeholder {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 10px;
+  color: rgba(255,255,255,.2);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+}
+.about-floating-card {
+  position: absolute;
+  right: -28px;
+  bottom: 60px;
+  background: var(--white);
+  padding: 28px 32px;
+  box-shadow: 0 12px 48px rgba(0,0,0,.18);
+  min-width: 230px;
+  border-left: 3px solid var(--gold);
+}
+.floating-card-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 56px;
+  font-weight: 300;
+  color: var(--charcoal);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.floating-card-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+
+.about-text-col {
+  padding: 100px 80px 100px 120px;
+  background: var(--ivory);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.founders-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: 56px;
+}
+.founder-card {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+/* ▼▼▼ EDITABLE: Founder portrait — small circle image ▼▼▼ */
+.founder-avatar {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 16px;
+  background: var(--ivory-dark);
+  border: 2px solid var(--border-md);
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.founder-avatar svg { opacity: .35; }
+.founder-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--charcoal);
+  margin-bottom: 3px;
+}
+.founder-role {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.founder-bio {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--stone);
+}
+
+/* =============================================
+   CREDENTIALS BAR
+   ============================================= */
+.cred-bar {
+  background: var(--charcoal);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.cred-item {
+  padding: 52px 56px;
+  border-right: 1px solid rgba(255,255,255,.07);
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+}
+.cred-item:last-child { border-right: none; }
+.cred-item:hover { background: rgba(176,141,87,.07); }
+.cred-item::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 2px;
+  background: var(--gold);
+  transition: width .4s;
+}
+.cred-item:hover::after { width: 100%; }
+.cred-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 64px;
+  font-weight: 300;
+  color: rgba(255,255,255,.05);
+  position: absolute;
+  top: 16px; right: 20px;
+  line-height: 1;
+}
+.cred-icon {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.cred-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 400;
+  color: rgba(255,255,255,.85);
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+.cred-detail {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.72;
+  color: rgba(255,255,255,.38);
+}
+
+/* =============================================
+   SERVICES — DARK FULL
+   ============================================= */
+.services {
+  background: #181510;
+  padding: 140px 80px;
+}
+.services-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: end;
+  margin-bottom: 80px;
+}
+.services-intro-text { color: rgba(255,255,255,.4); max-width: 400px; }
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+.service-tile {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.07);
+  padding: 52px 44px;
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+  cursor: none;
+}
+.service-tile:hover { background: rgba(176,141,87,.07); }
+.service-tile-num {
+  position: absolute;
+  top: 20px; right: 24px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 56px;
+  font-weight: 300;
+  color: rgba(255,255,255,.04);
+  line-height: 1;
+}
+.service-bar {
+  width: 32px; height: 2px;
+  background: var(--gold);
+  margin-bottom: 32px;
+}
+.service-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 400;
+  color: rgba(255,255,255,.88);
+  margin-bottom: 14px;
+  line-height: 1.2;
+}
+.service-desc {
+  font-size: 13.5px;
+  font-weight: 300;
+  line-height: 1.78;
+  color: rgba(255,255,255,.38);
+  /* ▼▼▼ EDITABLE: Service description text is in HTML below ▼▼▼ */
+}
+.service-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  transition: gap .2s;
+}
+.service-link:hover { gap: 16px; }
+.service-link::after { content: '→'; }
+
+/* =============================================
+   PROJECTS — EDITORIAL MASONRY
+   ============================================= */
+.projects { background: var(--ivory); padding: 140px 80px; }
+.projects-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 72px;
+}
+
+.projects-masonry {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: 320px 320px;
+  gap: 3px;
+}
+
+/* Project card base */
+.pj-card {
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  background: var(--ivory-dark);
+}
+.pj-card img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .65s cubic-bezier(.25,1,.5,1);
+}
+.pj-card:hover img { transform: scale(1.06); }
+.pj-card-bg {
+  /* Placeholder gradient per card */
+  position: absolute; inset: 0;
+}
+/* Card grid positions */
+.pj-1 { grid-column: 1 / 6; grid-row: 1 / 2; }
+.pj-2 { grid-column: 6 / 9; grid-row: 1 / 2; }
+.pj-3 { grid-column: 9 / 13; grid-row: 1 / 2; }
+.pj-4 { grid-column: 1 / 4; grid-row: 2 / 3; }
+.pj-5 { grid-column: 4 / 9; grid-row: 2 / 3; }
+.pj-6 { grid-column: 9 / 13; grid-row: 2 / 3; }
+
+.pj-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(14,13,11,.88) 0%, rgba(14,13,11,.1) 55%, transparent 100%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 32px;
+  opacity: 0;
+  transition: opacity .35s;
+}
+.pj-card:hover .pj-overlay { opacity: 1; }
+.pj-cat {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+}
+.pj-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 300;
+  color: rgba(255,255,255,.95);
+  line-height: 1.2;
+}
+/* Placeholder BGs for each project slot */
+.pj-1 .pj-card-bg { background: linear-gradient(145deg,#28241E,#3C3428); }
+.pj-2 .pj-card-bg { background: linear-gradient(145deg,#1E2420,#2A342A); }
+.pj-3 .pj-card-bg { background: linear-gradient(145deg,#22201A,#34302A); }
+.pj-4 .pj-card-bg { background: linear-gradient(145deg,#241E28,#382E3C); }
+.pj-5 .pj-card-bg { background: linear-gradient(145deg,#1E2428,#2A3034); }
+.pj-6 .pj-card-bg { background: linear-gradient(145deg,#282018,#3C3024); }
+
+/* Project placeholder label */
+.pj-ph {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 8px;
+  color: rgba(255,255,255,.15);
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
+  text-align: center; padding: 20px;
+}
+.pj-ph-icon { font-size: 28px; opacity: .3; margin-bottom: 4px; }
+
+/* =============================================
+   PROCESS — HORIZONTAL TIMELINE
+   ============================================= */
+.process { background: var(--ivory-dark); padding: 140px 80px; }
+.process-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin-top: 80px;
+  position: relative;
+}
+.process-line {
+  position: absolute;
+  top: 32px;
+  left: calc(10% + 24px);
+  right: calc(10% + 24px);
+  height: 1px;
+  background: var(--border-md);
+}
+.process-step {
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px;
+  position: relative;
+}
+.step-circle {
+  width: 64px; height: 64px;
+  border: 1px solid var(--border-dark);
+  background: var(--ivory-dark);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 2;
+  transition: background .3s, border-color .3s;
+}
+.process-step:hover .step-circle {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+}
+.step-n {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--charcoal);
+  transition: color .3s;
+}
+.process-step:hover .step-n { color: var(--white); }
+.step-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 21px;
+  font-weight: 400;
+  color: var(--charcoal);
+  margin-bottom: 12px;
+  line-height: 1.25;
+}
+.step-desc {
+  font-size: 12.5px;
+  font-weight: 300;
+  line-height: 1.78;
+  color: var(--stone);
+}
+/* ▼▼▼ EDITABLE: Process step titles and descriptions in HTML below ▼▼▼ */
+
+/* =============================================
+   PHILOSOPHY — CENTERED FULL WIDTH
+   ============================================= */
+.philosophy {
+  background: var(--charcoal);
+  padding: 120px 80px;
+  text-align: center;
+}
+.philosophy-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 4.5vw, 64px);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.3;
+  color: rgba(255,255,255,.82);
+  max-width: 900px;
+  margin: 0 auto 24px;
+}
+.philosophy-quote em { color: var(--gold-light); font-style: normal; }
+.philosophy-attr {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.28);
+}
+/* ▼▼▼ EDITABLE: Studio philosophy / quote in HTML below ▼▼▼ */
+
+/* =============================================
+   TEAM — PORTRAIT GRID
+   ============================================= */
+.team { background: var(--ivory); padding: 140px 80px; }
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+  margin-top: 72px;
+}
+.team-card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  cursor: none;
+  /* ▼▼▼ REPLACE: Team member portrait image ▼▼▼ */
+  background: #2C2924;
+}
+.team-card img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top;
+  transition: transform .65s cubic-bezier(.25,1,.5,1);
+}
+.team-card:hover img { transform: scale(1.04); }
+.team-card-info {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, rgba(14,13,11,.92) 0%, transparent 100%);
+  padding: 80px 40px 40px;
+  transform: translateY(20px);
+  transition: transform .35s;
+}
+.team-card:hover .team-card-info { transform: translateY(0); }
+.team-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  font-weight: 300;
+  color: rgba(255,255,255,.92);
+  margin-bottom: 6px;
+}
+.team-role {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 16px;
+}
+.team-quals {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: rgba(255,255,255,.5);
+}
+/* ▼▼▼ EDITABLE: Team details in HTML below ▼▼▼ */
+
+/* =============================================
+   TESTIMONIALS — MINIMAL
+   ============================================= */
+.testimonials { background: var(--ivory-dark); padding: 120px 80px; }
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-top: 72px;
+}
+.testi-card {
+  background: var(--white);
+  padding: 48px 40px;
+  position: relative;
+}
+.testi-quote-mark {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 80px;
+  font-weight: 300;
+  color: var(--gold-pale);
+  line-height: .8;
+  margin-bottom: 20px;
+  display: block;
+}
+.testi-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--charcoal);
+  margin-bottom: 32px;
+}
+.testi-author {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.testi-name {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--charcoal);
+  margin-bottom: 3px;
+}
+.testi-location {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+/* ▼▼▼ EDITABLE: Testimonials in HTML below ▼▼▼ */
+
+/* =============================================
+   CONTACT — SPLIT
+   ============================================= */
+.contact { display: grid; grid-template-columns: 1fr 1fr; }
+
+.contact-left {
+  background: var(--charcoal);
+  padding: 120px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.contact-left .label-tag { color: rgba(255,255,255,.3); }
+.contact-left .label-tag::before { background: var(--gold); }
+
+.contact-info-list { margin-top: 60px; }
+.ci-item {
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 28px 0;
+}
+.ci-item:last-child { border-bottom: 1px solid rgba(255,255,255,.08); }
+.ci-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.3);
+  margin-bottom: 6px;
+}
+.ci-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: rgba(255,255,255,.85);
+  line-height: 1.3;
+}
+.ci-value a { transition: color .2s; }
+.ci-value a:hover { color: var(--gold-light); }
+
+.contact-right {
+  background: var(--ivory);
+  padding: 120px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Contact Form */
+.cform { max-width: 500px; }
+.cform-group { margin-bottom: 36px; }
+.cform-label {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 10px;
+}
+.cform-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-dark);
+  padding: 12px 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--charcoal);
+  outline: none;
+  transition: border-color .25s;
+  cursor: none;
+}
+.cform-input:focus { border-color: var(--gold); }
+.cform-input::placeholder { color: var(--sand); }
+select.cform-input { cursor: none; -webkit-appearance: none; }
+textarea.cform-input { resize: none; height: 90px; }
+.cform-submit {
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--charcoal);
+  border: none;
+  padding: 18px 52px;
+  cursor: none;
+  transition: background .25s;
+  display: inline-block;
+}
+.cform-submit:hover { background: var(--gold); }
+.form-success {
+  display: none;
+  margin-top: 24px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  color: var(--gold);
+}
+
+/* =============================================
+   FOOTER
+   ============================================= */
+footer {
+  background: var(--coal);
+  padding: 56px 80px;
+}
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 80px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.footer-brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 300;
+  color: rgba(255,255,255,.7);
+  margin-bottom: 12px;
+}
+.footer-brand-name em { font-style: italic; color: var(--gold-light); }
+.footer-brand-desc {
+  font-size: 12.5px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: rgba(255,255,255,.28);
+  max-width: 280px;
+  margin-bottom: 24px;
+}
+.footer-col-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.28);
+  margin-bottom: 20px;
+}
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.footer-links a {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(255,255,255,.45);
+  transition: color .2s;
+}
+.footer-links a:hover { color: var(--gold-light); }
+.footer-bottom {
+  padding-top: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-copy {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.2);
+}
+.footer-domain {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+  .hero-image-panel { min-height: 55vh; }
+  .hero-text-panel { padding: 60px 40px; }
+  .about { grid-template-columns: 1fr; }
+  .about-text-col { padding: 80px 40px; }
+  .services { padding: 100px 40px; }
+  .services-top { grid-template-columns: 1fr; gap: 24px; }
+  .projects { padding: 100px 40px; }
+  .projects-masonry { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .pj-1,.pj-2,.pj-3,.pj-4,.pj-5,.pj-6 { grid-column: auto; grid-row: auto; }
+  .process { padding: 100px 40px; }
+  .process-steps { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .process-line { display: none; }
+  .testimonials-grid { grid-template-columns: 1fr; }
+  .contact { grid-template-columns: 1fr; }
+  .contact-left,.contact-right { padding: 80px 40px; }
+  .footer-inner { grid-template-columns: 1fr; gap: 40px; }
+  .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  .team-grid { grid-template-columns: 1fr; }
+  .cred-bar { grid-template-columns: 1fr; }
+  .cred-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  .founders-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .services-grid { grid-template-columns: 1fr; }
+  .hero-stats { grid-template-columns: 1fr; gap: 24px; }
+  .hero-stat { border-right: none; border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-right: 0; }
+  .hero-stat:last-child { border-bottom: none; padding-bottom: 0; }
+  footer { padding: 40px 24px; }
+  .projects-masonry { display: flex; flex-direction: column; }
+  .pj-card { min-height: 260px; }
+  .philosophy { padding: 80px 32px; }
+  .team { padding: 80px 32px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     CURSOR
+     ════════════════════════════════════ -->
+<div id="cursor-dot"></div>
+<div id="cursor-circle"></div>
+
+<!-- ════════════════════════════════════
+     NAVIGATION
+     ════════════════════════════════════ -->
+<nav class="nav" id="mainNav">
+  <a href="#" class="nav-logo">
+    <!-- ▼ EDIT: Studio name -->
+    <span class="nav-logo-main">Studio <em>Oddly Even</em></span>
+    <span class="nav-logo-sub">Architecture &amp; Design — Pune</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <!-- ▼ EDIT: CTA label -->
+  <a href="#contact" class="nav-cta">Start a Project</a>
+</nav>
+
+
+<!-- ════════════════════════════════════
+     HERO
+     ════════════════════════════════════ -->
+<section class="hero" id="hero">
+
+  <!-- LEFT: Hero image -->
+  <div class="hero-image-panel">
+    <!--
+    ╔══════════════════════════════════╗
+    ║  INSERT YOUR HERO IMAGE HERE     ║
+    ║  Recommended: 1400×1800px        ║
+    ║  Replace the div below with:     ║
+    ║  <img src="images/hero.jpg"      ║
+    ║       alt="Studio Oddly Even">   ║
+    ╚══════════════════════════════════╝
+    -->
+    <div class="hero-img-placeholder">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+        <rect x="10" y="20" width="32" height="48" stroke="white" stroke-width="1"/>
+        <rect x="44" y="30" width="24" height="38" stroke="white" stroke-width="1"/>
+        <line x1="5" y1="68" x2="75" y2="68" stroke="white" stroke-width="1"/>
+        <rect x="17" y="30" width="9" height="12" stroke="white" stroke-width=".7"/>
+        <rect x="28" y="30" width="9" height="12" stroke="white" stroke-width=".7"/>
+        <rect x="17" y="46" width="9" height="12" stroke="white" stroke-width=".7"/>
+        <rect x="22" y="56" width="8" height="12" stroke="white" stroke-width=".7"/>
+      </svg>
+      <span>Hero Image — 1400 × 1800 px</span>
+    </div>
+    <div class="hero-image-overlay"></div>
+    <!-- Badge overlay (bottom left of image) -->
+    <div class="hero-image-badge">
+      <!-- ▼ EDIT: Year / stat badge -->
+      <div class="hero-badge-num">12+</div>
+      <div class="hero-badge-label">Years of Design<br>Excellence</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Hero text -->
+  <div class="hero-text-panel">
+    <div class="hero-eyebrow">
+      <span class="hero-eyebrow-line"></span>
+      <!-- ▼ EDIT: Eyebrow line -->
+      <span class="hero-eyebrow-text">Boutique Architecture Studio, Pune</span>
+    </div>
+
+    <!-- ▼ EDIT: Main headline (use <em> for italic golden word) -->
+    <h1 class="hero-headline">
+      Crafting<br>
+      <em>Spaces</em><br>
+      with Vision
+    </h1>
+
+    <!-- ▼ EDIT: Tagline paragraph -->
+    <p class="hero-tagline">
+      A boutique architecture and design practice led by Tejal Shrotriya and Nirbhay Shah — transforming ideas into spaces that inspire, endure, and belong.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#projects" class="btn-solid">Explore Our Work</a>
+      <a href="#about" class="btn-text">Our Story</a>
+    </div>
+
+    <!-- ▼ EDIT: Stats row — update numbers and labels -->
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Projects<br>Delivered</div>
+      </div>
+      <div class="hero-stat">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Design<br>Disciplines</div>
+      </div>
+      <div class="hero-stat">
+        <div class="stat-num">2</div>
+        <div class="stat-label">Countries of<br>Practice</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════
+     TICKER STRIP
+     ════════════════════════════════════ -->
+<div class="ticker">
+  <div class="ticker-track">
+    <!-- ▼ EDIT: Repeat items — keep duplicated for seamless loop -->
+    <span class="ticker-item">Building Design <span class="sep">◆</span></span>
+    <span class="ticker-item">Interior Architecture <span class="sep">◆</span></span>
+    <span class="ticker-item">Heritage Preservation <span class="sep">◆</span></span>
+    <span class="ticker-item">Interior Landscaping <span class="sep">◆</span></span>
+    <span class="ticker-item">Cornell University, USA <span class="sep">◆</span></span>
+    <span class="ticker-item">Residential · Commercial · Heritage <span class="sep">◆</span></span>
+    <span class="ticker-item">Building Design <span class="sep">◆</span></span>
+    <span class="ticker-item">Interior Architecture <span class="sep">◆</span></span>
+    <span class="ticker-item">Heritage Preservation <span class="sep">◆</span></span>
+    <span class="ticker-item">Interior Landscaping <span class="sep">◆</span></span>
+    <span class="ticker-item">Cornell University, USA <span class="sep">◆</span></span>
+    <span class="ticker-item">Residential · Commercial · Heritage <span class="sep">◆</span></span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     ABOUT
+     ════════════════════════════════════ -->
+<section class="about" id="about">
+
+  <!-- Image column -->
+  <div class="about-image-col">
+    <!--
+    ╔══════════════════════════════════════╗
+    ║  INSERT STUDIO / INTERIOR IMAGE      ║
+    ║  Recommended: 900×1100px portrait    ║
+    ║  <img src="images/studio.jpg"        ║
+    ║       alt="Studio interior">         ║
+    ╚══════════════════════════════════════╝
+    -->
+    <div class="img-placeholder">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <rect x="8" y="8" width="48" height="48" stroke="white" stroke-width="1" rx="2"/>
+        <circle cx="32" cy="26" r="10" stroke="white" stroke-width="1"/>
+        <path d="M8 56 Q20 40 32 46 Q44 40 56 56" stroke="white" stroke-width="1"/>
+      </svg>
+      <span>Studio / About Image<br>900 × 1100 px</span>
+    </div>
+    <!-- Floating metric card -->
+    <div class="about-floating-card">
+      <!-- ▼ EDIT: Floating card number and label -->
+      <div class="floating-card-num">NYC</div>
+      <div class="floating-card-label">Manhattan practice<br>experience</div>
+    </div>
+  </div>
+
+  <!-- Text column -->
+  <div class="about-text-col">
+    <p class="label-tag reveal">About the Studio</p>
+    <!-- ▼ EDIT: About headline -->
+    <h2 class="section-h2 reveal d1">
+      Where <em>odd</em><br>
+      meets even
+    </h2>
+    <!-- ▼ EDIT: About paragraph 1 -->
+    <p class="body-copy reveal d2">
+      Studio Oddly Even LLC is a boutique architecture and design practice built on the belief that the finest spaces emerge from the productive tension between opposites — bold yet restrained, contemporary yet rooted in tradition, precise yet human.
+    </p>
+    <!-- ▼ EDIT: About paragraph 2 -->
+    <p class="body-copy reveal d3" style="margin-top:20px;">
+      Founded by Tejal Shrotriya and Nirbhay Shah, our practice spans building design, interior architecture, landscape integration, and historic preservation — each project approached with the same depth of care, regardless of scale.
+    </p>
+
+    <!-- Founders -->
+    <div class="founders-row reveal d3">
+      <div class="founder-card">
+        <!-- ▼ REPLACE: Insert founder portrait (56×56px circle) -->
+        <div class="founder-avatar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="4" stroke="#8A8278" stroke-width="1.2"/>
+            <path d="M4 20 Q4 14 12 14 Q20 14 20 20" stroke="#8A8278" stroke-width="1.2"/>
+          </svg>
+          <!-- Replace with: <img src="images/tejal.jpg" alt="Tejal Shrotriya"> -->
+        </div>
+        <!-- ▼ EDIT: Founder name, role, bio -->
+        <div class="founder-name">Tejal Shrotriya</div>
+        <div class="founder-role">Principal Architect</div>
+        <div class="founder-bio">B.Arch, PVP College Pune · Masters in Historic Preservation, Cornell University · Industry practice in Manhattan, New York.</div>
+      </div>
+      <div class="founder-card">
+        <div class="founder-avatar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="4" stroke="#8A8278" stroke-width="1.2"/>
+            <path d="M4 20 Q4 14 12 14 Q20 14 20 20" stroke="#8A8278" stroke-width="1.2"/>
+          </svg>
+          <!-- Replace with: <img src="images/nirbhay.jpg" alt="Nirbhay Shah"> -->
+        </div>
+        <!-- ▼ EDIT -->
+        <div class="founder-name">Nirbhay Shah</div>
+        <div class="founder-role">Design Director</div>
+        <div class="founder-bio">Specialist in spatial design, interior landscape, and the craft of transforming constrained environments into extraordinary places.</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════
+     CREDENTIALS BAR
+     ════════════════════════════════════ -->
+<div class="cred-bar">
+  <!-- ▼ EDIT: Each credential block (3 items) -->
+  <div class="cred-item reveal">
+    <span class="cred-num">01</span>
+    <div class="cred-icon">B.Arch</div>
+    <div class="cred-name">PVP College of Architecture, Pune</div>
+    <div class="cred-detail">Foundation in classical and contemporary design principles — the bedrock of rigorous spatial thinking.</div>
+  </div>
+  <div class="cred-item reveal d1">
+    <span class="cred-num">02</span>
+    <div class="cred-icon">Masters</div>
+    <div class="cred-name">Historic Preservation — Cornell University</div>
+    <div class="cred-detail">Advanced study in conservation methodology, adaptive reuse, and the responsible stewardship of cultural heritage.</div>
+  </div>
+  <div class="cred-item reveal d2">
+    <span class="cred-num">03</span>
+    <div class="cred-icon">Practice</div>
+    <div class="cred-name">Manhattan, New York</div>
+    <div class="cred-detail">Professional exposure to world-class architectural standards — brought back to enrich every project in India.</div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     SERVICES
+     ════════════════════════════════════ -->
+<section class="services" id="services">
+  <div class="services-top">
+    <div>
+      <p class="label-tag reveal" style="color:rgba(255,255,255,.3);">What We Do</p>
+      <!-- ▼ EDIT: Services headline -->
+      <h2 class="section-h2-light reveal d1">
+        Four disciplines,<br><em>one vision</em>
+      </h2>
+    </div>
+    <!-- ▼ EDIT: Services intro text -->
+    <p class="services-intro-text body-copy reveal d2" style="color:rgba(255,255,255,.4);">
+      From a single apartment to a heritage building at city scale — we work across the full spectrum of the built environment with the same depth and commitment.
+    </p>
+  </div>
+
+  <div class="services-grid">
+
+    <!-- Service 1 -->
+    <div class="service-tile reveal">
+      <span class="service-tile-num">01</span>
+      <div class="service-bar"></div>
+      <!-- ▼ EDIT: Service title and description -->
+      <div class="service-title">Building Layout &amp; Planning</div>
+      <div class="service-desc">Comprehensive architectural design from site analysis and spatial programming through to construction documentation and project delivery. We navigate regulatory frameworks while pushing creative possibility.</div>
+      <a href="#contact" class="service-link">Enquire</a>
+    </div>
+
+    <!-- Service 2 -->
+    <div class="service-tile reveal d1">
+      <span class="service-tile-num">02</span>
+      <div class="service-bar"></div>
+      <div class="service-title">Interior Design</div>
+      <div class="service-desc">Transforming flats, shops, and offices into environments that balance beauty with purpose. Every surface, material, and detail is considered — from concept mood boards to final styling and handover.</div>
+      <a href="#contact" class="service-link">Enquire</a>
+    </div>
+
+    <!-- Service 3 -->
+    <div class="service-tile reveal d2">
+      <span class="service-tile-num">03</span>
+      <div class="service-bar"></div>
+      <div class="service-title">Interior Landscaping</div>
+      <div class="service-desc">Weaving the natural world into built space — biophilic design strategies that bring greenery, light, and organic texture into homes and commercial environments, creating living, breathing interiors.</div>
+      <a href="#contact" class="service-link">Enquire</a>
+    </div>
+
+    <!-- Service 4 -->
+    <div class="service-tile reveal d3">
+      <span class="service-tile-num">04</span>
+      <div class="service-bar"></div>
+      <div class="service-title">Historic Preservation</div>
+      <div class="service-desc">Sensitive restoration and adaptive reuse of heritage structures. We honour the memory embedded in a building while making it viable for contemporary life — a dialogue between past and present.</div>
+      <a href="#contact" class="service-link">Enquire</a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════
+     PROJECTS
+     ════════════════════════════════════ -->
+<section class="projects" id="projects">
+  <div class="projects-header reveal">
+    <div>
+      <p class="label-tag">Selected Work</p>
+      <!-- ▼ EDIT: Projects headline -->
+      <h2 class="section-h2">Our <em>projects</em></h2>
+    </div>
+    <a href="#contact" class="btn-text">Commission a Project</a>
+  </div>
+
+  <div class="projects-masonry reveal d1">
+
+    <!-- ╔══════════════════════════════════════════════╗
+         ║  PROJECT 1 — Large left card (5 columns)     ║
+         ╠══════════════════════════════════════════════╣
+         ║  Replace <div class="pj-card-bg"> with:      ║
+         ║  <img src="images/project1.jpg" alt="...">   ║
+         ╚══════════════════════════════════════════════╝ -->
+    <div class="pj-card pj-1">
+      <div class="pj-card-bg"></div>
+      <div class="pj-ph">
+        <div class="pj-ph-icon">🏢</div>
+        <div>Project Image 1</div>
+        <div style="opacity:.6">Landscape · 1400×800px</div>
+      </div>
+      <div class="pj-overlay">
+        <!-- ▼ EDIT: Project category + name -->
+        <div class="pj-cat">Urban Residential</div>
+        <div class="pj-name">Skyline Apartment<br>Interior, Pune</div>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="pj-card pj-2">
+      <div class="pj-card-bg"></div>
+      <div class="pj-ph">
+        <div class="pj-ph-icon">🌿</div>
+        <div>Project Image 2</div>
+        <div style="opacity:.6">700×500px</div>
+      </div>
+      <div class="pj-overlay">
+        <div class="pj-cat">Biophilic Design</div>
+        <div class="pj-name">Corporate<br>Green Interior</div>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="pj-card pj-3">
+      <div class="pj-card-bg"></div>
+      <div class="pj-ph">
+        <div class="pj-ph-icon">🏛️</div>
+        <div>Project Image 3</div>
+        <div style="opacity:.6">700×500px</div>
+      </div>
+      <div class="pj-overlay">
+        <div class="pj-cat">Heritage</div>
+        <div class="pj-name">Colonial Villa<br>Restoration</div>
+      </div>
+    </div>
+
+    <!-- Project 4 -->
+    <div class="pj-card pj-4">
+      <div class="pj-card-bg"></div>
+      <div class="pj-ph">
+        <div class="pj-ph-icon">🏪</div>
+        <div>Project Image 4</div>
+        <div style="opacity:.6">600×500px</div>
+      </div>
+      <div class="pj-overlay">
+        <div class="pj-cat">Commercial</div>
+        <div class="pj-name">Retail Flagship<br>Redesign</div>
+      </div>
+    </div>
+
+    <!-- Project 5 -->
+    <div class="pj-card pj-5">
+      <div class="pj-card-bg"></div>
+      <div class="pj-ph">
+        <div class="pj-ph-icon">🏡</div>
+        <div>Project Image 5</div>
+        <div style="opacity:.6">Landscape · 900×500px</div>
+      </div>
+      <div class="pj-overlay">
+        <div class="pj-cat">Residential</div>
+        <div class="pj-name">Private Residence<br>Koregaon Park</div>
+      </div>
+    </div>
+
+    <!-- Project 6 -->
+    <div class="pj-card pj-6">
+      <div class="pj-card-bg"></div>
+      <div class="pj-ph">
+        <div class="pj-ph-icon">🌱</div>
+        <div>Project Image 6</div>
+        <div style="opacity:.6">700×500px</div>
+      </div>
+      <div class="pj-overlay">
+        <div class="pj-cat">Landscape</div>
+        <div class="pj-name">Terrace Garden<br>Installation</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════
+     PHILOSOPHY — PULL QUOTE
+     ════════════════════════════════════ -->
+<div class="philosophy">
+  <p class="philosophy-quote reveal">
+    <!-- ▼ EDIT: Studio philosophy quote — use <em> for golden emphasis words -->
+    "Every space holds a story. Our work is to listen carefully, then <em>tell it beautifully</em>."
+  </p>
+  <!-- ▼ EDIT: Attribution -->
+  <p class="philosophy-attr reveal d1">— Studio Oddly Even, Design Philosophy</p>
+</div>
+
+
+<!-- ════════════════════════════════════
+     PROCESS
+     ════════════════════════════════════ -->
+<section class="process" id="process">
+  <p class="label-tag reveal">How We Work</p>
+  <!-- ▼ EDIT: Process headline -->
+  <h2 class="section-h2 reveal d1" style="max-width:520px;">A deliberate <em>process</em><br>for every project</h2>
+
+  <div class="process-steps">
+    <div class="process-line"></div>
+
+    <!-- ▼ EDIT: 5 process steps — title + description -->
+    <div class="process-step reveal">
+      <div class="step-circle"><span class="step-n">1</span></div>
+      <div class="step-title">Discovery &amp; Brief</div>
+      <div class="step-desc">Deep listening — understanding aspirations, constraints, and the soul of the space before a single line is drawn.</div>
+    </div>
+    <div class="process-step reveal d1">
+      <div class="step-circle"><span class="step-n">2</span></div>
+      <div class="step-title">Concept Design</div>
+      <div class="step-desc">Spatial narratives and conceptual frameworks — translating vision into tangible design directions and mood references.</div>
+    </div>
+    <div class="process-step reveal d2">
+      <div class="step-circle"><span class="step-n">3</span></div>
+      <div class="step-title">Development</div>
+      <div class="step-desc">Rigorous technical development — drawings, specifications, material selections, and contractor coordination.</div>
+    </div>
+    <div class="process-step reveal d3">
+      <div class="step-circle"><span class="step-n">4</span></div>
+      <div class="step-title">Construction</div>
+      <div class="step-desc">On-site presence and meticulous oversight — ensuring the built reality matches the design intent at every stage.</div>
+    </div>
+    <div class="process-step reveal d4">
+      <div class="step-circle"><span class="step-n">5</span></div>
+      <div class="step-title">Handover</div>
+      <div class="step-desc">A space delivered with care and clarity — and a relationship that continues well beyond completion day.</div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════
+     TEAM — PORTRAIT GRID
+     ════════════════════════════════════ -->
+<section class="team" id="team">
+  <p class="label-tag reveal">The Principals</p>
+  <h2 class="section-h2 reveal d1">Behind the <em>studio</em></h2>
+
+  <div class="team-grid">
+
+    <!-- Team Member 1 -->
+    <div class="team-card reveal">
+      <!--
+      ╔══════════════════════════════════════════╗
+      ║  INSERT PORTRAIT: Tejal Shrotriya         ║
+      ║  Recommended: 800×1066px (3:4 ratio)      ║
+      ║  <img src="images/tejal-portrait.jpg"     ║
+      ║       alt="Tejal Shrotriya">              ║
+      ╚══════════════════════════════════════════╝
+      -->
+      <div class="img-placeholder">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="20" r="10" stroke="white" stroke-width="1"/>
+          <path d="M6 52 Q6 36 28 36 Q50 36 50 52" stroke="white" stroke-width="1"/>
+        </svg>
+        <span>Portrait — Tejal Shrotriya<br>800 × 1066 px</span>
+      </div>
+      <div class="team-card-info">
+        <!-- ▼ EDIT: Team member name, role, qualifications -->
+        <div class="team-name">Tejal Shrotriya</div>
+        <div class="team-role">Principal Architect</div>
+        <div class="team-quals">B.Arch, PVP College Pune<br>Masters in Historic Preservation, Cornell University, USA<br>Former practice in Manhattan, New York</div>
+      </div>
+    </div>
+
+    <!-- Team Member 2 -->
+    <div class="team-card reveal d1">
+      <!--
+      ╔══════════════════════════════════════════╗
+      ║  INSERT PORTRAIT: Nirbhay Shah           ║
+      ║  <img src="images/nirbhay-portrait.jpg"  ║
+      ║       alt="Nirbhay Shah">                ║
+      ╚══════════════════════════════════════════╝
+      -->
+      <div class="img-placeholder">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="20" r="10" stroke="white" stroke-width="1"/>
+          <path d="M6 52 Q6 36 28 36 Q50 36 50 52" stroke="white" stroke-width="1"/>
+        </svg>
+        <span>Portrait — Nirbhay Shah<br>800 × 1066 px</span>
+      </div>
+      <div class="team-card-info">
+        <div class="team-name">Nirbhay Shah</div>
+        <div class="team-role">Design Director</div>
+        <div class="team-quals">Specialist in spatial design &amp; interior landscapes<br>Expert in commercial and residential interiors<br>Co-founder, Studio Oddly Even LLC</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════
+     TESTIMONIALS
+     ════════════════════════════════════ -->
+<section class="testimonials">
+  <p class="label-tag reveal">Client Words</p>
+  <h2 class="section-h2 reveal d1">What our clients <em>say</em></h2>
+
+  <div class="testimonials-grid">
+
+    <!-- ▼ EDIT: 3 testimonial cards — quote, name, location -->
+    <div class="testi-card reveal">
+      <span class="testi-quote-mark">"</span>
+      <p class="testi-text">Studio Oddly Even completely transformed our apartment. They understood our lifestyle before they ever touched a pencil. The result is a home that feels entirely ours — beautifully unusual.</p>
+      <div class="testi-author">
+        <!-- ▼ EDIT: Client name and location -->
+        <div class="testi-name">Priya &amp; Rohan Desai</div>
+        <div class="testi-location">Residential client, Koregaon Park, Pune</div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal d1">
+      <span class="testi-quote-mark">"</span>
+      <p class="testi-text">Their heritage preservation work on our century-old building was extraordinary. They treated it as a living document — not just a structure — and brought it back to life with extraordinary sensitivity.</p>
+      <div class="testi-author">
+        <div class="testi-name">Maharashtra Heritage Trust</div>
+        <div class="testi-location">Conservation client, Pune</div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal d2">
+      <span class="testi-quote-mark">"</span>
+      <p class="testi-text">Our office redesign went beyond what we imagined was possible. The biophilic interiors have genuinely improved team morale and productivity. An investment we'd make again without hesitation.</p>
+      <div class="testi-author">
+        <div class="testi-name">Ashwin Kulkarni</div>
+        <div class="testi-location">Commercial client, Baner, Pune</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════
+     CONTACT
+     ════════════════════════════════════ -->
+<section class="contact" id="contact">
+
+  <!-- Left: Info -->
+  <div class="contact-left">
+    <p class="label-tag">Get in Touch</p>
+    <!-- ▼ EDIT: Contact headline -->
+    <h2 class="section-h2-light reveal">Ready to shape<br>your <em>next space?</em></h2>
+    <p class="body-copy reveal d1" style="color:rgba(255,255,255,.4); margin-top:20px;">
+      We work with a focused number of clients each year — ensuring every project receives full principal attention. Tell us about yours.
+    </p>
+
+    <div class="contact-info-list reveal d2">
+      <!-- ▼ EDIT: Contact details -->
+      <div class="ci-item">
+        <div class="ci-label">Phone</div>
+        <div class="ci-value"><a href="tel:+912012345678">+91 20 1234 5678</a></div>
+      </div>
+      <div class="ci-item">
+        <div class="ci-label">Email</div>
+        <div class="ci-value"><a href="mailto:hello@studiooddlyeven.com">hello@studiooddlyeven.com</a></div>
+      </div>
+      <div class="ci-item">
+        <div class="ci-label">Studio Address</div>
+        <div class="ci-value">
+          <!-- ▼ EDIT: Your studio address -->
+          Studio Oddly Even LLC<br>
+          Pune, Maharashtra, India
+        </div>
+      </div>
+      <div class="ci-item">
+        <div class="ci-label">Web</div>
+        <div class="ci-value"><a href="https://studiooddlyeven.com">studiooddlyeven.com</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Form -->
+  <div class="contact-right">
+    <p class="label-tag reveal">Project Enquiry</p>
+    <h2 class="section-h2 reveal d1" style="font-size:clamp(28px,3vw,44px); margin-bottom:40px;">Let's begin a<br><em>conversation</em></h2>
+
+    <form class="cform reveal d2" id="contactForm" onsubmit="submitForm(event)">
+
+      <!-- ▼ Form fields — labels and placeholder text are editable -->
+      <div class="cform-group">
+        <label class="cform-label">Your Name</label>
+        <input type="text" class="cform-input" placeholder="Rajiv Mehta" required>
+      </div>
+
+      <div class="cform-group">
+        <label class="cform-label">Email Address</label>
+        <input type="email" class="cform-input" placeholder="rajiv@company.com" required>
+      </div>
+
+      <div class="cform-group">
+        <label class="cform-label">Phone Number</label>
+        <input type="tel" class="cform-input" placeholder="+91 98000 00000">
+      </div>
+
+      <div class="cform-group">
+        <label class="cform-label">Service Required</label>
+        <select class="cform-input">
+          <!-- ▼ EDIT: Dropdown options -->
+          <option value="" disabled selected>Select a service…</option>
+          <option>Building Layout &amp; Planning</option>
+          <option>Interior Design — Flat / Shop / Office</option>
+          <option>Interior Landscaping</option>
+          <option>Historic Preservation &amp; Restoration</option>
+          <option>Full Design Consultancy</option>
+        </select>
+      </div>
+
+      <div class="cform-group">
+        <label class="cform-label">Tell Us About Your Project</label>
+        <textarea class="cform-input" placeholder="Briefly describe your space, aspirations, and timeline…"></textarea>
+      </div>
+
+      <button type="submit" class="cform-submit">Send Enquiry →</button>
+      <p class="form-success" id="formSuccess">Thank you — we'll be in touch within 24 hours.</p>
+
+    </form>
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+
+    <!-- Brand column -->
+    <div>
+      <!-- ▼ EDIT: Footer brand + tagline -->
+      <div class="footer-brand-name">Studio <em>Oddly Even</em></div>
+      <p class="footer-brand-desc">A boutique architecture and design practice creating spaces that balance bold vision with meticulous precision — Pune, India.</p>
+      <!-- ▼ EDIT: Social links (optional) -->
+      <div style="display:flex; gap:20px;">
+        <a href="#" style="font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.3); transition:color .2s;" onmouseenter="this.style.color='#CBA96E'" onmouseleave="this.style.color='rgba(255,255,255,.3)'">Instagram</a>
+        <a href="#" style="font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.3); transition:color .2s;" onmouseenter="this.style.color='#CBA96E'" onmouseleave="this.style.color='rgba(255,255,255,.3)'">LinkedIn</a>
+        <a href="#" style="font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.3); transition:color .2s;" onmouseenter="this.style.color='#CBA96E'" onmouseleave="this.style.color='rgba(255,255,255,.3)'">Houzz</a>
+      </div>
+    </div>
+
+    <!-- Navigation column -->
+    <div>
+      <div class="footer-col-title">Navigation</div>
+      <ul class="footer-links">
+        <li><a href="#about">About the Studio</a></li>
+        <li><a href="#services">Our Services</a></li>
+        <li><a href="#projects">Selected Projects</a></li>
+        <li><a href="#team">The Team</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+
+    <!-- Services column -->
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <!-- ▼ EDIT: Footer service list -->
+        <li><a href="#services">Building Layout &amp; Planning</a></li>
+        <li><a href="#services">Interior Design</a></li>
+        <li><a href="#services">Interior Landscaping</a></li>
+        <li><a href="#services">Historic Preservation</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <!-- ▼ EDIT: Year and studio name in copyright -->
+    <span class="footer-copy">© 2024 Studio Oddly Even LLC — All Rights Reserved</span>
+    <span class="footer-domain">studiooddlyeven.com</span>
+  </div>
+</footer>
+
+
+<!-- ════════════════════════════════════
+     SCRIPTS
+     ════════════════════════════════════ -->
+<script>
+  /* --- Custom Cursor --- */
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-circle');
+  let mx=0, my=0, rx=0, ry=0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx+'px'; dot.style.top = my+'px';
+  });
+  (function animRing(){
+    rx += (mx-rx)*.11; ry += (my-ry)*.11;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(animRing);
+  })();
+  document.querySelectorAll('a,button,.service-tile,.pj-card,.team-card,.testi-card,.cred-item,.process-step,.founder-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('hovered'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('hovered'));
+  });
+
+  /* --- Nav scroll --- */
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', ()=>{
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* --- Reveal on scroll --- */
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); } });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+  /* --- Contact form --- */
+  function submitForm(e){
+    e.preventDefault();
+    document.querySelector('.cform-submit').style.display='none';
+    document.getElementById('formSuccess').style.display='block';
+  }
+</script>
+
+</body>
+</html>
